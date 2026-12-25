@@ -766,6 +766,20 @@ textarea.field {
 
 /* Mobile nav */
 @media (max-width: 700px) {
+  /* No gold glow at the top of the page on phones (keep the soft lower one) */
+  body::before {
+    background: radial-gradient(50rem 40rem at -5% 65%, rgba(175, 120, 23, 0.09), transparent 60%);
+  }
+
+  /* Slimmer top bar on phones */
+  :root {
+    --header-h: 60px;
+  }
+  .logo img {
+    width: 38px;
+    height: 38px;
+  }
+
   .hamburger {
     display: block;
   }
