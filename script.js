@@ -253,13 +253,20 @@ document.addEventListener("DOMContentLoaded", () => {
   /* ---------- Image lightbox ----------
      The photo zooms out of the thumbnail you tapped and shrinks back into it
      when closed (a "FLIP" animation), while the dark blurred background
-     fades. Respects prefers-reduced-motion. */
+     fades. Prev/next buttons, arrow keys and swipes move between photos.
+     Respects prefers-reduced-motion. */
   const dialog = $("#lightbox");
   if (dialog && typeof dialog.showModal === "function") {
     const big = $("img", dialog);
     const bg = $(".lb-bg", dialog);
     const closeBtn = $(".lb-close", dialog);
+    const prevBtn = $(".lb-prev", dialog);
+    const nextBtn = $(".lb-next", dialog);
+    const counter = $(".lb-count", dialog);
+    const chrome = [closeBtn, prevBtn, nextBtn, counter].filter(Boolean);
     const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
+    const photos = $$(".gallery img, .story-media img");
+    const srcFor = (img) => img.dataset.full || img.currentSrc || img.src;
     // Resting frame; the corner radius follows the viewer image's own CSS
     const rest = () => ({
       transform: "translate(0px, 0px) scale(1)",
@@ -267,6 +274,36 @@ document.addEventListener("DOMContentLoaded", () => {
     });
     let current = null; // the thumbnail currently zoomed
     let busy = false;
+    let navigating = false;
+    let swipedAt = 0;
+
+    // Hide / restore a thumbnail while its photo is shown in the viewer
+    const claim = (thumb) => {
+      thumb.style.transition = "none";
+      thumb.style.transform = "none";
+    };
+    const hideThumb = (thumb) => {
+      thumb.style.visibility = "hidden";
+    };
+    const release = (thumb) => {
+      thumb.style.visibility = "";
+      thumb.style.transition = "";
+      thumb.style.transform = "";
+    };
+
+    const updateUi = () => {
+      const many = photos.length > 1;
+      [prevBtn, nextBtn, counter].forEach((el) => el && (el.hidden = !many));
+      if (counter && current) counter.textContent = `${photos.indexOf(current) + 1} / ${photos.length}`;
+    };
+
+    const preloadNeighbours = () => {
+      const i = photos.indexOf(current);
+      [1, -1].forEach((d) => {
+        const n = photos[(i + d + photos.length) % photos.length];
+        if (n && n !== current) new Image().src = srcFor(n);
+      });
+    };
 
     // Where the full photo must sit (transform + crop) so it looks exactly
     // like the thumbnail, including the thumbnail's cover-crop.
@@ -294,9 +331,11 @@ document.addEventListener("DOMContentLoaded", () => {
 
     const onScreen = (r) =>
       r.bottom > 0 && r.right > 0 && r.top < innerHeight && r.left < innerWidth;
+    const fullyOnScreen = (r) =>
+      r.top >= 0 && r.left >= 0 && r.bottom <= innerHeight && r.right <= innerWidth;
 
     const openImage = async (thumb) => {
-      if (busy) return;
+      if (busy || navigating) return;
       busy = true;
       current = thumb;
       big.src = thumb.currentSrc || thumb.src;
@@ -306,13 +345,13 @@ document.addEventListener("DOMContentLoaded", () => {
       } catch (e) {}
 
       // Measure the thumbnail without its hover-zoom
-      thumb.style.transition = "none";
-      thumb.style.transform = "none";
+      claim(thumb);
       const t = thumb.getBoundingClientRect();
 
+      updateUi();
       dialog.showModal();
       const f = big.getBoundingClientRect();
-      thumb.style.visibility = "hidden"; // the zooming copy replaces it
+      hideThumb(thumb); // the zooming copy replaces it
 
       if (!reduceMotion.matches && onScreen(t)) {
         const from = frameFor(thumb, t, f);
@@ -321,11 +360,13 @@ document.addEventListener("DOMContentLoaded", () => {
           easing: "cubic-bezier(0.22, 0.8, 0.25, 1)",
         });
         bg.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 380, easing: "ease-out" });
-        closeBtn.animate([{ opacity: 0 }, { opacity: 1 }], {
-          duration: 300,
-          delay: 200,
-          fill: "backwards",
-        });
+        chrome.forEach((el) =>
+          el.animate([{ opacity: 0 }, { opacity: 1 }], {
+            duration: 300,
+            delay: 200,
+            fill: "backwards",
+          })
+        );
       }
       busy = false;
 
@@ -339,10 +380,65 @@ document.addEventListener("DOMContentLoaded", () => {
           })
           .catch(() => {});
       }
+      preloadNeighbours();
+    };
+
+    // Move to the next / previous photo (wraps around)
+    const go = async (dir) => {
+      if (busy || navigating || !dialog.open || photos.length < 2) return;
+      navigating = true;
+      const from = current;
+      const to = photos[(photos.indexOf(from) + dir + photos.length) % photos.length];
+      const src = srcFor(to);
+
+      const hi = new Image();
+      hi.src = src;
+      const loaded = hi.decode().catch(() => {});
+      const animate = !reduceMotion.matches;
+      let out;
+      if (animate) {
+        out = big.animate(
+          [
+            { opacity: 1, transform: "translateX(0)" },
+            { opacity: 0, transform: `translateX(${-dir * 48}px)` },
+          ],
+          { duration: 180, easing: "ease-in", fill: "forwards" }
+        );
+      }
+      await Promise.all([loaded, out ? out.finished.catch(() => {}) : null]);
+
+      // Hand the "hidden thumbnail" role over to the new photo
+      release(from);
+      current = to;
+      claim(to);
+      hideThumb(to);
+      // Make sure the close animation can land on it
+      if (!fullyOnScreen(to.getBoundingClientRect())) {
+        to.scrollIntoView({ block: "center", behavior: "instant" });
+      }
+      big.src = src;
+      big.alt = to.alt;
+      try {
+        await big.decode();
+      } catch (e) {}
+      updateUi();
+
+      if (animate) {
+        big.animate(
+          [
+            { opacity: 0, transform: `translateX(${dir * 48}px)` },
+            { opacity: 1, transform: "translateX(0)" },
+          ],
+          { duration: 320, easing: "cubic-bezier(0.22, 0.8, 0.25, 1)" }
+        );
+        out.cancel();
+      }
+      navigating = false;
+      preloadNeighbours();
     };
 
     const closeImage = async () => {
-      if (busy || !dialog.open) return;
+      if (busy || navigating || !dialog.open) return;
       busy = true;
       const thumb = current;
       const t = thumb.getBoundingClientRect(); // re-measure: the page may have scrolled
@@ -364,20 +460,18 @@ document.addEventListener("DOMContentLoaded", () => {
           anims.push(big.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 250, ...fill }));
         }
         anims.push(bg.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 400, easing: "ease-in", ...fill }));
-        anims.push(closeBtn.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 150, ...fill }));
+        chrome.forEach((el) => anims.push(el.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 150, ...fill })));
         await Promise.all(anims.map((a) => a.finished.catch(() => {})));
       }
 
       // Show the thumbnail and remove the viewer in the same moment: no flicker
-      thumb.style.visibility = "";
-      thumb.style.transition = "";
-      thumb.style.transform = "";
+      release(thumb);
       dialog.close();
       anims.forEach((a) => a.cancel());
       busy = false;
     };
 
-    $$(".gallery img, .story-media img").forEach((img) => {
+    photos.forEach((img) => {
       img.tabIndex = 0;
       img.setAttribute("role", "button");
       img.setAttribute("aria-label", `View larger: ${img.alt}`);
@@ -390,7 +484,48 @@ document.addEventListener("DOMContentLoaded", () => {
       });
     });
 
-    dialog.addEventListener("click", closeImage);
+    prevBtn && prevBtn.addEventListener("click", () => go(-1));
+    nextBtn && nextBtn.addEventListener("click", () => go(1));
+
+    dialog.addEventListener("keydown", (e) => {
+      if (e.key === "ArrowLeft") {
+        e.preventDefault();
+        go(-1);
+      } else if (e.key === "ArrowRight") {
+        e.preventDefault();
+        go(1);
+      }
+    });
+
+    // Swipe left / right on touch screens
+    let sx = 0;
+    let sy = 0;
+    dialog.addEventListener(
+      "touchstart",
+      (e) => {
+        sx = e.touches[0].clientX;
+        sy = e.touches[0].clientY;
+      },
+      { passive: true }
+    );
+    dialog.addEventListener(
+      "touchend",
+      (e) => {
+        const dx = e.changedTouches[0].clientX - sx;
+        const dy = e.changedTouches[0].clientY - sy;
+        if (Math.abs(dx) > 50 && Math.abs(dx) > 1.5 * Math.abs(dy)) {
+          swipedAt = Date.now();
+          go(dx < 0 ? 1 : -1);
+        }
+      },
+      { passive: true }
+    );
+
+    dialog.addEventListener("click", (e) => {
+      if (e.target.closest(".lb-nav, .lb-count")) return;
+      if (Date.now() - swipedAt < 400) return; // a swipe is not a tap
+      closeImage();
+    });
     dialog.addEventListener("cancel", (e) => {
       e.preventDefault(); // Esc: animate out instead of vanishing
       closeImage();
