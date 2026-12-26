@@ -21,6 +21,20 @@
     <!-- Lets CSS hide .reveal elements only when JS is available -->
     <script>
       document.documentElement.classList.add("js");
+      // Safety net: if an optimized copy is missing, fall back to the original photo
+      document.addEventListener(
+        "error",
+        function (e) {
+          var img = e.target;
+          if (img.tagName === "IMG" && img.hasAttribute("srcset")) {
+            var original = img.getAttribute("src");
+            img.removeAttribute("srcset");
+            img.removeAttribute("sizes");
+            img.src = original;
+          }
+        },
+        true
+      );
     </script>
 
     <!-- Google tag (gtag.js) -->
@@ -63,7 +77,7 @@
     <header class="site-header">
       <div class="container header-inner">
         <a href="#hero" class="logo" aria-label="Christine Kinya, back to top">
-          <img src="portfolio-pics/CLIF4051.jpg" alt="" width="48" height="48" />
+          <img src="portfolio-pics/CLIF4051.jpg" srcset="portfolio-pics/opt/clif4051-160.webp 160w" sizes="56px" alt="" width="48" height="48" />
         </a>
 
         <button
@@ -122,7 +136,7 @@
           </div>
           <div class="hero-media reveal">
             <img
-              src="portfolio-pics/CLIF3867.jpg"
+              src="portfolio-pics/CLIF3867.jpg" srcset="portfolio-pics/opt/clif3867-480.webp 480w, portfolio-pics/opt/clif3867-800.webp 800w" sizes="(max-width: 860px) 300px, 370px" data-full="portfolio-pics/opt/clif3867-1800.webp"
               alt="Portrait of Christine Kinya"
               width="370"
               height="470"
@@ -153,7 +167,7 @@
             </div>
             <figure class="about-media reveal">
               <img
-                src="portfolio-pics/CLIF4053.jpg"
+                src="portfolio-pics/CLIF4053.jpg" srcset="portfolio-pics/opt/clif4053-480.webp 480w, portfolio-pics/opt/clif4053-800.webp 800w" sizes="370px" data-full="portfolio-pics/opt/clif4053-1800.webp"
                 alt="Christine Kinya, model and pageant titleholder"
                 width="370"
                 height="540"
@@ -174,24 +188,24 @@
             </h2>
 
             <div class="gallery gallery--3 reveal">
-              <img src="portfolio-pics/IMG-20250727-WA0115.jpg" alt="Runway portfolio photo 1" loading="lazy" decoding="async" />
-              <img src="portfolio-pics/IMG-20230709-WA0056.jpg" alt="Runway portfolio photo 2" loading="lazy" decoding="async" />
-              <img src="portfolio-pics/IMG-20230709-WA0073.jpg" alt="Runway portfolio photo 3" loading="lazy" decoding="async" />
-              <img src="portfolio-pics/Mr%26MissKeMU2024-893.jpg" alt="Runway portfolio photo 4" loading="lazy" decoding="async" />
-              <img src="portfolio-pics/IMG-20241115-WA0009.jpg" alt="Runway portfolio photo 5" loading="lazy" decoding="async" />
-              <img src="portfolio-pics/IMG-20241115-WA0016.jpg" alt="Runway portfolio photo 6" loading="lazy" decoding="async" />
+              <img src="portfolio-pics/IMG-20250727-WA0115.jpg" srcset="portfolio-pics/opt/img-20250727-wa0115-480.webp 480w, portfolio-pics/opt/img-20250727-wa0115-800.webp 800w" sizes="(max-width: 640px) 50vw, 380px" data-full="portfolio-pics/opt/img-20250727-wa0115-1800.webp" alt="Runway portfolio photo 1" loading="lazy" decoding="async" />
+              <img src="portfolio-pics/IMG-20230709-WA0056.jpg" srcset="portfolio-pics/opt/img-20230709-wa0056-480.webp 480w, portfolio-pics/opt/img-20230709-wa0056-800.webp 800w" sizes="(max-width: 640px) 50vw, 380px" data-full="portfolio-pics/opt/img-20230709-wa0056-1800.webp" alt="Runway portfolio photo 2" loading="lazy" decoding="async" />
+              <img src="portfolio-pics/IMG-20230709-WA0073.jpg" srcset="portfolio-pics/opt/img-20230709-wa0073-480.webp 480w, portfolio-pics/opt/img-20230709-wa0073-800.webp 800w" sizes="(max-width: 640px) 50vw, 380px" data-full="portfolio-pics/opt/img-20230709-wa0073-1800.webp" alt="Runway portfolio photo 3" loading="lazy" decoding="async" />
+              <img src="portfolio-pics/Mr%26MissKeMU2024-893.jpg" srcset="portfolio-pics/opt/mr-misskemu2024-893-480.webp 480w, portfolio-pics/opt/mr-misskemu2024-893-800.webp 800w" sizes="(max-width: 640px) 50vw, 380px" data-full="portfolio-pics/opt/mr-misskemu2024-893-1800.webp" alt="Runway portfolio photo 4" loading="lazy" decoding="async" />
+              <img src="portfolio-pics/IMG-20241115-WA0009.jpg" srcset="portfolio-pics/opt/img-20241115-wa0009-480.webp 480w, portfolio-pics/opt/img-20241115-wa0009-800.webp 800w" sizes="(max-width: 640px) 50vw, 380px" data-full="portfolio-pics/opt/img-20241115-wa0009-1800.webp" alt="Runway portfolio photo 5" loading="lazy" decoding="async" />
+              <img src="portfolio-pics/IMG-20241115-WA0016.jpg" srcset="portfolio-pics/opt/img-20241115-wa0016-480.webp 480w, portfolio-pics/opt/img-20241115-wa0016-800.webp 800w" sizes="(max-width: 640px) 50vw, 380px" data-full="portfolio-pics/opt/img-20241115-wa0016-1800.webp" alt="Runway portfolio photo 6" loading="lazy" decoding="async" />
             </div>
 
             <div class="subhead reveal"><h3 class="chip">Judging.</h3></div>
             <div class="gallery gallery--wide reveal">
-              <img class="landscape" src="portfolio-pics/IMG-20241103-WA0018.jpg" alt="Christine Kinya judging at a pageant, photo 1" loading="lazy" decoding="async" />
-              <img class="landscape" src="portfolio-pics/ART_6109%20(1).jpg" alt="Christine Kinya judging at a pageant, photo 2" loading="lazy" decoding="async" />
+              <img class="landscape" src="portfolio-pics/IMG-20241103-WA0018.jpg" srcset="portfolio-pics/opt/img-20241103-wa0018-480.webp 480w, portfolio-pics/opt/img-20241103-wa0018-800.webp 800w, portfolio-pics/opt/img-20241103-wa0018-1200.webp 1200w" sizes="(max-width: 640px) 100vw, 560px" data-full="portfolio-pics/opt/img-20241103-wa0018-1800.webp" alt="Christine Kinya judging at a pageant, photo 1" loading="lazy" decoding="async" />
+              <img class="landscape" src="portfolio-pics/ART_6109%20(1).jpg" srcset="portfolio-pics/opt/art-6109-1-480.webp 480w, portfolio-pics/opt/art-6109-1-800.webp 800w, portfolio-pics/opt/art-6109-1-1200.webp 1200w" sizes="(max-width: 640px) 100vw, 560px" data-full="portfolio-pics/opt/art-6109-1-1800.webp" alt="Christine Kinya judging at a pageant, photo 2" loading="lazy" decoding="async" />
             </div>
 
             <div class="subhead reveal"><h3 class="chip">Coaching.</h3></div>
             <div class="gallery gallery--coach reveal">
-              <img class="landscape" src="portfolio-pics/IMG_4938.jpg" alt="Christine Kinya coaching contestants, photo 1" loading="lazy" decoding="async" />
-              <img src="portfolio-pics/IMG-20241115-WA0018.jpg" alt="Christine Kinya coaching contestants, photo 2" loading="lazy" decoding="async" />
+              <img class="landscape" src="portfolio-pics/IMG_4938.jpg" srcset="portfolio-pics/opt/img-4938-480.webp 480w, portfolio-pics/opt/img-4938-800.webp 800w, portfolio-pics/opt/img-4938-1200.webp 1200w" sizes="(max-width: 640px) 100vw, 560px" data-full="portfolio-pics/opt/img-4938-1800.webp" alt="Christine Kinya coaching contestants, photo 1" loading="lazy" decoding="async" />
+              <img src="portfolio-pics/IMG-20241115-WA0018.jpg" srcset="portfolio-pics/opt/img-20241115-wa0018-480.webp 480w, portfolio-pics/opt/img-20241115-wa0018-800.webp 800w, portfolio-pics/opt/img-20241115-wa0018-1200.webp 1200w" sizes="(max-width: 640px) 360px, 330px" data-full="portfolio-pics/opt/img-20241115-wa0018-1800.webp" alt="Christine Kinya coaching contestants, photo 2" loading="lazy" decoding="async" />
             </div>
           </div>
         </div>
@@ -219,12 +233,12 @@
                   </p>
                 </div>
                 <figure class="story-media reveal">
-                  <img src="portfolio-pics/254711358917_status_023d56eebd3345a6b156650f609565d1.jpg" alt="Christine Kinya as Miss MIBS" loading="lazy" decoding="async" />
+                  <img src="portfolio-pics/254711358917_status_023d56eebd3345a6b156650f609565d1.jpg" srcset="portfolio-pics/opt/254711358917-status-023d56eebd3345a6b156650f609565d1-480.webp 480w, portfolio-pics/opt/254711358917-status-023d56eebd3345a6b156650f609565d1-800.webp 800w" sizes="380px" data-full="portfolio-pics/opt/254711358917-status-023d56eebd3345a6b156650f609565d1-1800.webp" alt="Christine Kinya as Miss MIBS" loading="lazy" decoding="async" />
                 </figure>
               </div>
               <div class="gallery gallery--mixed reveal">
-                <img src="portfolio-pics/IMG-20221010-WA0017.jpg" alt="Miss MIBS reign, photo 1" loading="lazy" decoding="async" />
-                <img class="landscape" src="portfolio-pics/IMG-20220326-WA0057-1.jpg" alt="Miss MIBS reign, photo 2" loading="lazy" decoding="async" />
+                <img src="portfolio-pics/IMG-20221010-WA0017.jpg" srcset="portfolio-pics/opt/img-20221010-wa0017-480.webp 480w, portfolio-pics/opt/img-20221010-wa0017-800.webp 800w, portfolio-pics/opt/img-20221010-wa0017-1200.webp 1200w" sizes="(max-width: 640px) 360px, 330px" data-full="portfolio-pics/opt/img-20221010-wa0017-1800.webp" alt="Miss MIBS reign, photo 1" loading="lazy" decoding="async" />
+                <img class="landscape" src="portfolio-pics/IMG-20220326-WA0057-1.jpg" srcset="portfolio-pics/opt/img-20220326-wa0057-1-480.webp 480w, portfolio-pics/opt/img-20220326-wa0057-1-800.webp 800w, portfolio-pics/opt/img-20220326-wa0057-1-1200.webp 1200w" sizes="(max-width: 640px) 100vw, 560px" data-full="portfolio-pics/opt/img-20220326-wa0057-1-1800.webp" alt="Miss MIBS reign, photo 2" loading="lazy" decoding="async" />
               </div>
             </article>
 
@@ -243,12 +257,12 @@
                   </p>
                 </div>
                 <figure class="story-media reveal">
-                  <img src="portfolio-pics/KIRI6940.jpg" alt="Mr &amp; Miss Heritage Meru 2024, organized by EL-Duce Entertainment" loading="lazy" decoding="async" />
+                  <img src="portfolio-pics/KIRI6940.jpg" srcset="portfolio-pics/opt/kiri6940-480.webp 480w, portfolio-pics/opt/kiri6940-800.webp 800w" sizes="380px" data-full="portfolio-pics/opt/kiri6940-1800.webp" alt="Mr &amp; Miss Heritage Meru 2024, organized by EL-Duce Entertainment" loading="lazy" decoding="async" />
                 </figure>
               </div>
               <div class="gallery gallery--pair reveal">
-                <img src="portfolio-pics/KIRI6938-2.jpg" alt="Mr &amp; Miss Heritage Meru, photo 1" loading="lazy" decoding="async" />
-                <img src="portfolio-pics/KIRI6971.jpg" alt="Mr &amp; Miss Heritage Meru, photo 2" loading="lazy" decoding="async" />
+                <img src="portfolio-pics/KIRI6938-2.jpg" srcset="portfolio-pics/opt/kiri6938-2-480.webp 480w, portfolio-pics/opt/kiri6938-2-800.webp 800w" sizes="(max-width: 640px) 50vw, 340px" data-full="portfolio-pics/opt/kiri6938-2-1800.webp" alt="Mr &amp; Miss Heritage Meru, photo 1" loading="lazy" decoding="async" />
+                <img src="portfolio-pics/KIRI6971.jpg" srcset="portfolio-pics/opt/kiri6971-480.webp 480w, portfolio-pics/opt/kiri6971-800.webp 800w" sizes="(max-width: 640px) 50vw, 340px" data-full="portfolio-pics/opt/kiri6971-1800.webp" alt="Mr &amp; Miss Heritage Meru, photo 2" loading="lazy" decoding="async" />
               </div>
             </article>
 
@@ -269,12 +283,12 @@
                   </p>
                 </div>
                 <figure class="story-media reveal">
-                  <img src="portfolio-pics/IMG-20250727-WA0125.jpg" alt="Christine Kinya judging at a school pageant" loading="lazy" decoding="async" />
+                  <img src="portfolio-pics/IMG-20250727-WA0125.jpg" srcset="portfolio-pics/opt/img-20250727-wa0125-480.webp 480w, portfolio-pics/opt/img-20250727-wa0125-800.webp 800w" sizes="380px" data-full="portfolio-pics/opt/img-20250727-wa0125-1800.webp" alt="Christine Kinya judging at a school pageant" loading="lazy" decoding="async" />
                 </figure>
               </div>
               <div class="gallery gallery--wide reveal">
-                <img class="landscape" src="portfolio-pics/IMG-20241115-WA0010.jpg" alt="Judging at a high-profile event, photo 1" loading="lazy" decoding="async" />
-                <img class="landscape" src="portfolio-pics/ART_5651.jpg" alt="Judging at a high-profile event, photo 2" loading="lazy" decoding="async" />
+                <img class="landscape" src="portfolio-pics/IMG-20241115-WA0010.jpg" srcset="portfolio-pics/opt/img-20241115-wa0010-480.webp 480w, portfolio-pics/opt/img-20241115-wa0010-800.webp 800w, portfolio-pics/opt/img-20241115-wa0010-1200.webp 1200w" sizes="(max-width: 640px) 100vw, 560px" data-full="portfolio-pics/opt/img-20241115-wa0010-1800.webp" alt="Judging at a high-profile event, photo 1" loading="lazy" decoding="async" />
+                <img class="landscape" src="portfolio-pics/ART_5651.jpg" srcset="portfolio-pics/opt/art-5651-480.webp 480w, portfolio-pics/opt/art-5651-800.webp 800w, portfolio-pics/opt/art-5651-1200.webp 1200w" sizes="(max-width: 640px) 100vw, 560px" data-full="portfolio-pics/opt/art-5651-1800.webp" alt="Judging at a high-profile event, photo 2" loading="lazy" decoding="async" />
               </div>
             </article>
 
@@ -292,12 +306,12 @@
                   </p>
                 </div>
                 <figure class="story-media reveal">
-                  <img src="portfolio-pics/DSC_2401-2.jpg" alt="Christine Kinya at a charity event" loading="lazy" decoding="async" />
+                  <img src="portfolio-pics/DSC_2401-2.jpg" srcset="portfolio-pics/opt/dsc-2401-2-480.webp 480w, portfolio-pics/opt/dsc-2401-2-800.webp 800w" sizes="380px" data-full="portfolio-pics/opt/dsc-2401-2-1800.webp" alt="Christine Kinya at a charity event" loading="lazy" decoding="async" />
                 </figure>
               </div>
               <div class="gallery gallery--wide reveal">
-                <img class="landscape" src="portfolio-pics/DSC_0522.jpg" alt="Charity event, photo 1" loading="lazy" decoding="async" />
-                <img class="landscape" src="portfolio-pics/IMG-20230718-WA0001.jpg" alt="Charity event, photo 2" loading="lazy" decoding="async" />
+                <img class="landscape" src="portfolio-pics/DSC_0522.jpg" srcset="portfolio-pics/opt/dsc-0522-480.webp 480w, portfolio-pics/opt/dsc-0522-800.webp 800w, portfolio-pics/opt/dsc-0522-1200.webp 1200w" sizes="(max-width: 640px) 100vw, 560px" data-full="portfolio-pics/opt/dsc-0522-1800.webp" alt="Charity event, photo 1" loading="lazy" decoding="async" />
+                <img class="landscape" src="portfolio-pics/IMG-20230718-WA0001.jpg" srcset="portfolio-pics/opt/img-20230718-wa0001-480.webp 480w, portfolio-pics/opt/img-20230718-wa0001-800.webp 800w, portfolio-pics/opt/img-20230718-wa0001-1200.webp 1200w" sizes="(max-width: 640px) 100vw, 560px" data-full="portfolio-pics/opt/img-20230718-wa0001-1800.webp" alt="Charity event, photo 2" loading="lazy" decoding="async" />
               </div>
             </article>
 
@@ -318,19 +332,19 @@
                   </p>
                 </div>
                 <figure class="story-media reveal">
-                  <img src="portfolio-pics/CLIF3814.jpg" alt="Photoshoot with Cliff Creatives" loading="lazy" decoding="async" />
+                  <img src="portfolio-pics/CLIF3814.jpg" srcset="portfolio-pics/opt/clif3814-480.webp 480w, portfolio-pics/opt/clif3814-800.webp 800w" sizes="380px" data-full="portfolio-pics/opt/clif3814-1800.webp" alt="Photoshoot with Cliff Creatives" loading="lazy" decoding="async" />
                 </figure>
               </div>
               <div class="gallery gallery--3 gallery--tall reveal">
-                <img src="portfolio-pics/LIF2802.jpg" alt="Cliff Creatives photoshoot, photo 1" loading="lazy" decoding="async" />
-                <img src="portfolio-pics/LIF2899.jpg" alt="Cliff Creatives photoshoot, photo 2" loading="lazy" decoding="async" />
-                <img src="portfolio-pics/LIF2728.jpg" alt="Cliff Creatives photoshoot, photo 3" loading="lazy" decoding="async" />
-                <img src="portfolio-pics/LIF2757.jpg" alt="Cliff Creatives photoshoot, photo 4" loading="lazy" decoding="async" />
-                <img src="portfolio-pics/CLIF3806.jpg" alt="Cliff Creatives photoshoot, photo 5" loading="lazy" decoding="async" />
-                <img src="portfolio-pics/CLIF3824.jpg" alt="Cliff Creatives photoshoot, photo 6" loading="lazy" decoding="async" />
-                <img src="portfolio-pics/CLIF4039.jpg" alt="Cliff Creatives photoshoot, photo 7" loading="lazy" decoding="async" />
-                <img src="portfolio-pics/CLIF4034.jpg" alt="Cliff Creatives photoshoot, photo 8" loading="lazy" decoding="async" />
-                <img src="portfolio-pics/CLIF3857.jpg" alt="Cliff Creatives photoshoot, photo 9" loading="lazy" decoding="async" />
+                <img src="portfolio-pics/LIF2802.jpg" srcset="portfolio-pics/opt/lif2802-480.webp 480w, portfolio-pics/opt/lif2802-800.webp 800w" sizes="(max-width: 640px) 50vw, 380px" data-full="portfolio-pics/opt/lif2802-1800.webp" alt="Cliff Creatives photoshoot, photo 1" loading="lazy" decoding="async" />
+                <img src="portfolio-pics/LIF2899.jpg" srcset="portfolio-pics/opt/lif2899-480.webp 480w, portfolio-pics/opt/lif2899-800.webp 800w" sizes="(max-width: 640px) 50vw, 380px" data-full="portfolio-pics/opt/lif2899-1800.webp" alt="Cliff Creatives photoshoot, photo 2" loading="lazy" decoding="async" />
+                <img src="portfolio-pics/LIF2728.jpg" srcset="portfolio-pics/opt/lif2728-480.webp 480w, portfolio-pics/opt/lif2728-800.webp 800w" sizes="(max-width: 640px) 50vw, 380px" data-full="portfolio-pics/opt/lif2728-1800.webp" alt="Cliff Creatives photoshoot, photo 3" loading="lazy" decoding="async" />
+                <img src="portfolio-pics/LIF2757.jpg" srcset="portfolio-pics/opt/lif2757-480.webp 480w, portfolio-pics/opt/lif2757-800.webp 800w" sizes="(max-width: 640px) 50vw, 380px" data-full="portfolio-pics/opt/lif2757-1800.webp" alt="Cliff Creatives photoshoot, photo 4" loading="lazy" decoding="async" />
+                <img src="portfolio-pics/CLIF3806.jpg" srcset="portfolio-pics/opt/clif3806-480.webp 480w, portfolio-pics/opt/clif3806-800.webp 800w" sizes="(max-width: 640px) 50vw, 380px" data-full="portfolio-pics/opt/clif3806-1800.webp" alt="Cliff Creatives photoshoot, photo 5" loading="lazy" decoding="async" />
+                <img src="portfolio-pics/CLIF3824.jpg" srcset="portfolio-pics/opt/clif3824-480.webp 480w, portfolio-pics/opt/clif3824-800.webp 800w" sizes="(max-width: 640px) 50vw, 380px" data-full="portfolio-pics/opt/clif3824-1800.webp" alt="Cliff Creatives photoshoot, photo 6" loading="lazy" decoding="async" />
+                <img src="portfolio-pics/CLIF4039.jpg" srcset="portfolio-pics/opt/clif4039-480.webp 480w, portfolio-pics/opt/clif4039-800.webp 800w" sizes="(max-width: 640px) 50vw, 380px" data-full="portfolio-pics/opt/clif4039-1800.webp" alt="Cliff Creatives photoshoot, photo 7" loading="lazy" decoding="async" />
+                <img src="portfolio-pics/CLIF4034.jpg" srcset="portfolio-pics/opt/clif4034-480.webp 480w, portfolio-pics/opt/clif4034-800.webp 800w" sizes="(max-width: 640px) 50vw, 380px" data-full="portfolio-pics/opt/clif4034-1800.webp" alt="Cliff Creatives photoshoot, photo 8" loading="lazy" decoding="async" />
+                <img src="portfolio-pics/CLIF3857.jpg" srcset="portfolio-pics/opt/clif3857-480.webp 480w, portfolio-pics/opt/clif3857-800.webp 800w" sizes="(max-width: 640px) 50vw, 380px" data-full="portfolio-pics/opt/clif3857-1800.webp" alt="Cliff Creatives photoshoot, photo 9" loading="lazy" decoding="async" />
               </div>
             </article>
 
@@ -345,7 +359,7 @@
                   </p>
                 </div>
                 <figure class="story-media reveal">
-                  <img src="portfolio-pics/IMG-20250726-WA0037.jpg" alt="Christine Kinya featured in The Saturday Standard" loading="lazy" decoding="async" />
+                  <img src="portfolio-pics/IMG-20250726-WA0037.jpg" srcset="portfolio-pics/opt/img-20250726-wa0037-480.webp 480w, portfolio-pics/opt/img-20250726-wa0037-800.webp 800w" sizes="380px" data-full="portfolio-pics/opt/img-20250726-wa0037-1800.webp" alt="Christine Kinya featured in The Saturday Standard" loading="lazy" decoding="async" />
                 </figure>
               </div>
               <blockquote class="closing reveal">
@@ -390,7 +404,7 @@
 
             <figure class="contact-media reveal">
               <img
-                src="portfolio-pics/IMG-20221010-WA0022~2.jpg"
+                src="portfolio-pics/IMG-20221010-WA0022~2.jpg" srcset="portfolio-pics/opt/img-20221010-wa0022-2-480.webp 480w, portfolio-pics/opt/img-20221010-wa0022-2-800.webp 800w" sizes="330px" data-full="portfolio-pics/opt/img-20221010-wa0022-2-1800.webp"
                 alt="Christine Kinya"
                 width="330"
                 height="490"
@@ -408,7 +422,7 @@
     <footer class="site-footer">
       <div class="container footer-grid">
         <a href="#hero" class="footer-logo" aria-label="Back to top">
-          <img src="portfolio-pics/CLIF4051.jpg" alt="" width="56" height="56" loading="lazy" />
+          <img src="portfolio-pics/CLIF4051.jpg" srcset="portfolio-pics/opt/clif4051-160.webp 160w" sizes="56px" alt="" width="56" height="56" loading="lazy" />
         </a>
 
         <ul class="footer-contact">

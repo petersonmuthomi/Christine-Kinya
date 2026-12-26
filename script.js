@@ -155,6 +155,17 @@ document.addEventListener("DOMContentLoaded", () => {
         });
       }
       busy = false;
+
+      // Once the zoom is under way, quietly swap in the sharper full-screen version
+      if (thumb.dataset.full) {
+        const hi = new Image();
+        hi.src = thumb.dataset.full;
+        hi.decode()
+          .then(() => {
+            if (dialog.open && current === thumb) big.src = hi.src;
+          })
+          .catch(() => {});
+      }
     };
 
     const closeImage = async () => {
