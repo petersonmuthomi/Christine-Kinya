@@ -389,7 +389,7 @@ section[id] {
   aspect-ratio: 37 / 47;
   object-fit: cover;
   object-position: 50% 20%;
-  border-radius: 30px;
+  border-radius: 0px;
   transition: transform 0.5s cubic-bezier(0.22, 0.8, 0.25, 1);
 }
 
@@ -427,7 +427,7 @@ section[id] {
   aspect-ratio: 37 / 54;
   object-fit: cover;
   object-position: 50% 20%;
-  border-radius: 30px;
+  border-radius: 0px;
 }
 
 /* ---------- Galleries ---------- */
@@ -442,7 +442,7 @@ section[id] {
   object-fit: cover;
   object-position: 50% 20%;
   background: #111;
-  border-radius: clamp(10px, 2vw, 20px);
+  border-radius: 0px;  
   cursor: zoom-in;
   transition: transform 0.3s ease, box-shadow 0.3s ease;
 }
@@ -496,7 +496,7 @@ section[id] {
   aspect-ratio: 37 / 54;
   object-fit: cover;
   object-position: 50% 20%;
-  border-radius: var(--radius);
+  border-radius: 0px;
   cursor: zoom-in;
   transition: transform 0.3s ease, box-shadow 0.3s ease;
 }
