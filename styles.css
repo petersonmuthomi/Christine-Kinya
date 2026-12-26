@@ -281,7 +281,7 @@ section[id] {
 .panel {
   background: var(--surface);
   border: 1px solid var(--gold-soft);
-  border-radius: var(--radius);
+  border-radius: 0px;
   padding: clamp(1.5rem, 5vw, 4.5rem);
 }
 
@@ -382,17 +382,9 @@ section[id] {
   isolation: isolate;
   width: min(100%, 370px);
 }
-/* The golden outline, sitting offset behind the photo */
-.hero-media::after {
-  content: "";
-  position: absolute;
-  inset: var(--offset) calc(-1 * var(--offset)) calc(-1 * var(--offset)) var(--offset);
-  border: 1.5px solid rgba(175, 120, 23, 0.6);
-  border-radius: 30px;
-  z-index: -1;
-  transition: border-color 0.45s ease;
-}
+
 .hero-media img {
+  height: auto;
   width: 100%;
   aspect-ratio: 37 / 47;
   object-fit: cover;
@@ -400,10 +392,7 @@ section[id] {
   border-radius: 30px;
   transition: transform 0.5s cubic-bezier(0.22, 0.8, 0.25, 1);
 }
-/* Hover/press: the photo drops back into the outline */
-.hero-media:active img {
-  transform: translate(var(--offset), var(--offset));
-}
+
 .hero-media:active::after {
   border-color: var(--gold);
 }
@@ -433,6 +422,7 @@ section[id] {
   width: min(100%, 370px);
 }
 .about-media img {
+  height: auto; /* ignore the HTML height attribute so aspect-ratio rules apply */
   width: 100%;
   aspect-ratio: 37 / 54;
   object-fit: cover;
@@ -583,6 +573,7 @@ textarea.field {
   width: min(100%, 330px);
 }
 .contact-media img {
+  height: auto;
   width: 100%;
   aspect-ratio: 330 / 490;
   object-fit: cover;
@@ -728,6 +719,7 @@ textarea.field {
   .hero {
     min-height: auto;
     text-align: center;
+    padding-top: calc(var(--header-h) + 4rem); /* more air under the top bar */
   }
   .hero-name .indent,
   .hero-role {
@@ -785,7 +777,7 @@ textarea.field {
 
   /* Slimmer top bar on phones */
   :root {
-    --header-h: 60px;
+    --header-h: 80px;
   }
   .logo img {
     width: 38px;
@@ -827,12 +819,12 @@ textarea.field {
     position: fixed;
     inset: 0;
     margin: auto;
-    width: min(320px, 100% - 2 * var(--gutter));
+    width: min(230px, 100% - 2 * var(--gutter));
     height: fit-content;
     z-index: 1;
     max-height: calc(100svh - 2 * var(--header-h));
     overflow-y: auto;
-    padding: 1.5rem 1rem;
+    padding: 1.25rem 0.85rem;
     background: #000;
     border: 0.7px solid var(--gold);
     border-radius: 20px;
@@ -896,29 +888,55 @@ textarea.field {
     font-size: 1.05rem;
   }
 
-  .gallery--3 {
+  /* Every photo is the same size: one tile = half the content width, 3:4 */
+  .gallery,
+  .gallery--3,
+  .gallery--wide,
+  .gallery--pair,
+  .gallery--mixed,
+  .gallery--coach {
     grid-template-columns: repeat(2, 1fr);
+    max-width: none;
+    align-items: start;
+  }
+  .gallery img,
+  .gallery img.landscape,
+  .gallery--tall img {
+    aspect-ratio: 3 / 4;
   }
   /* Centre a lone last image in the 2-column grid */
-  .gallery--3 img:last-child:nth-child(odd) {
+  .gallery img:last-child:nth-child(odd) {
     grid-column: 1 / -1;
     justify-self: center;
     width: calc((100% - var(--gap)) / 2);
   }
-
-  .gallery--wide,
-  .gallery--mixed,
-  .gallery--coach {
-    grid-template-columns: 1fr;
+  /* Single photos next to text use the very same tile size */
+  .story-media,
+  .about-media,
+  .contact-media {
+    width: calc((100% - var(--gap)) / 2);
   }
-  .gallery--mixed img:not(.landscape),
-  .gallery--coach img:not(.landscape) {
-    max-width: 360px;
-    justify-self: center;
+  .story-media img,
+  .about-media img,
+  .contact-media img {
+    aspect-ratio: 3 / 4;
+  }
+
+  /* Square corners on every photo */
+  .gallery img,
+  .story-media img,
+  .about-media img,
+  .contact-media img,
+  .hero-media img,
+  .lightbox img {
+    border-radius: 0;
+  }
+  .hero-media::after {
+    border-radius: 0;
   }
 
   .panel {
-    border-radius: 16px;
+    border-radius: 0px;
   }
 }
 

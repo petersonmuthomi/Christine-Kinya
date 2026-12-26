@@ -260,10 +260,11 @@ document.addEventListener("DOMContentLoaded", () => {
     const bg = $(".lb-bg", dialog);
     const closeBtn = $(".lb-close", dialog);
     const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
-    const REST = {
+    // Resting frame; the corner radius follows the viewer image's own CSS
+    const rest = () => ({
       transform: "translate(0px, 0px) scale(1)",
-      clipPath: "inset(0px 0px 0px 0px round 12px)",
-    };
+      clipPath: `inset(0px 0px 0px 0px round ${parseFloat(getComputedStyle(big).borderTopLeftRadius) || 0}px)`,
+    });
     let current = null; // the thumbnail currently zoomed
     let busy = false;
 
@@ -315,7 +316,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
       if (!reduceMotion.matches && onScreen(t)) {
         const from = frameFor(thumb, t, f);
-        big.animate([from, REST], {
+        big.animate([from, rest()], {
           duration: 480,
           easing: "cubic-bezier(0.22, 0.8, 0.25, 1)",
         });
@@ -353,7 +354,7 @@ document.addEventListener("DOMContentLoaded", () => {
         if (onScreen(t)) {
           const to = frameFor(thumb, t, f);
           anims.push(
-            big.animate([REST, to], {
+            big.animate([rest(), to], {
               duration: 400,
               easing: "cubic-bezier(0.4, 0, 0.2, 1)",
               ...fill,
