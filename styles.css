@@ -671,17 +671,29 @@ textarea.field {
   place-items: center;
 }
 .lightbox::backdrop {
-  background: rgba(0, 0, 0, 0.93);
+  background: transparent; /* the dark blur is drawn by .lb-bg so it can fade smoothly */
+}
+.lb-bg {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.92);
+  -webkit-backdrop-filter: blur(8px);
+  backdrop-filter: blur(8px);
 }
 .lightbox img {
+  position: relative;
+  z-index: 1;
   max-width: min(100%, 1100px);
   max-height: calc(100svh - 2rem);
   width: auto;
   height: auto;
   object-fit: contain;
   border-radius: 12px;
+  transform-origin: 0 0; /* the zoom animation is calculated from the top-left corner */
+  cursor: zoom-out;
 }
 .lb-close {
+  z-index: 2;
   position: fixed;
   top: 1rem;
   right: 1rem;

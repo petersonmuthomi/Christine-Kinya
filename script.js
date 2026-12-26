@@ -78,15 +78,119 @@ document.addEventListener("DOMContentLoaded", () => {
     reveals.forEach((el) => el.classList.add("is-visible"));
   }
 
-  /* ---------- Image lightbox ---------- */
+  /* ---------- Image lightbox ----------
+     The photo zooms out of the thumbnail you tapped and shrinks back into it
+     when closed (a "FLIP" animation), while the dark blurred background
+     fades. Respects prefers-reduced-motion. */
   const dialog = $("#lightbox");
   if (dialog && typeof dialog.showModal === "function") {
     const big = $("img", dialog);
+    const bg = $(".lb-bg", dialog);
+    const closeBtn = $(".lb-close", dialog);
+    const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
+    const REST = {
+      transform: "translate(0px, 0px) scale(1)",
+      clipPath: "inset(0px 0px 0px 0px round 12px)",
+    };
+    let current = null; // the thumbnail currently zoomed
+    let busy = false;
 
-    const openImage = (img) => {
-      big.src = img.currentSrc || img.src;
-      big.alt = img.alt;
+    // Where the full photo must sit (transform + crop) so it looks exactly
+    // like the thumbnail, including the thumbnail's cover-crop.
+    const frameFor = (thumb, t, f) => {
+      const nW = big.naturalWidth;
+      const nH = big.naturalHeight;
+      const cs = getComputedStyle(thumb);
+      const [px, py] = cs.objectPosition.split(" ").map((v) => parseFloat(v) / 100);
+      let dW = t.width;
+      let dH = t.height;
+      if (cs.objectFit === "cover") {
+        const sc = Math.max(t.width / nW, t.height / nH);
+        dW = nW * sc;
+        dH = nH * sc;
+      }
+      const offX = (dW - t.width) * (isNaN(px) ? 0.5 : px);
+      const offY = (dH - t.height) * (isNaN(py) ? 0.5 : py);
+      const s = dW / f.width;
+      const radius = parseFloat(cs.borderTopLeftRadius) || 0;
+      return {
+        transform: `translate(${t.left - offX - f.left}px, ${t.top - offY - f.top}px) scale(${s})`,
+        clipPath: `inset(${offY / s}px ${(dW - t.width - offX) / s}px ${(dH - t.height - offY) / s}px ${offX / s}px round ${radius / s}px)`,
+      };
+    };
+
+    const onScreen = (r) =>
+      r.bottom > 0 && r.right > 0 && r.top < innerHeight && r.left < innerWidth;
+
+    const openImage = async (thumb) => {
+      if (busy) return;
+      busy = true;
+      current = thumb;
+      big.src = thumb.currentSrc || thumb.src;
+      big.alt = thumb.alt;
+      try {
+        await big.decode();
+      } catch (e) {}
+
+      // Measure the thumbnail without its hover-zoom
+      thumb.style.transition = "none";
+      thumb.style.transform = "none";
+      const t = thumb.getBoundingClientRect();
+
       dialog.showModal();
+      const f = big.getBoundingClientRect();
+      thumb.style.visibility = "hidden"; // the zooming copy replaces it
+
+      if (!reduceMotion.matches && onScreen(t)) {
+        const from = frameFor(thumb, t, f);
+        big.animate([from, REST], {
+          duration: 480,
+          easing: "cubic-bezier(0.22, 0.8, 0.25, 1)",
+        });
+        bg.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 380, easing: "ease-out" });
+        closeBtn.animate([{ opacity: 0 }, { opacity: 1 }], {
+          duration: 300,
+          delay: 200,
+          fill: "backwards",
+        });
+      }
+      busy = false;
+    };
+
+    const closeImage = async () => {
+      if (busy || !dialog.open) return;
+      busy = true;
+      const thumb = current;
+      const t = thumb.getBoundingClientRect(); // re-measure: the page may have scrolled
+      const f = big.getBoundingClientRect();
+      const anims = [];
+
+      if (!reduceMotion.matches) {
+        const fill = { fill: "forwards" };
+        if (onScreen(t)) {
+          const to = frameFor(thumb, t, f);
+          anims.push(
+            big.animate([REST, to], {
+              duration: 400,
+              easing: "cubic-bezier(0.4, 0, 0.2, 1)",
+              ...fill,
+            })
+          );
+        } else {
+          anims.push(big.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 250, ...fill }));
+        }
+        anims.push(bg.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 400, easing: "ease-in", ...fill }));
+        anims.push(closeBtn.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 150, ...fill }));
+        await Promise.all(anims.map((a) => a.finished.catch(() => {})));
+      }
+
+      // Show the thumbnail and remove the viewer in the same moment: no flicker
+      thumb.style.visibility = "";
+      thumb.style.transition = "";
+      thumb.style.transform = "";
+      dialog.close();
+      anims.forEach((a) => a.cancel());
+      busy = false;
     };
 
     $$(".gallery img, .story-media img").forEach((img) => {
@@ -102,9 +206,10 @@ document.addEventListener("DOMContentLoaded", () => {
       });
     });
 
-    // Click anywhere except the image closes it
-    dialog.addEventListener("click", (e) => {
-      if (e.target !== big) dialog.close();
+    dialog.addEventListener("click", closeImage);
+    dialog.addEventListener("cancel", (e) => {
+      e.preventDefault(); // Esc: animate out instead of vanishing
+      closeImage();
     });
   }
 
