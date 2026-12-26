@@ -21,6 +21,11 @@
     <!-- Lets CSS hide .reveal elements only when JS is available -->
     <script>
       document.documentElement.classList.add("js");
+      // Failsafe: if the main script never starts, don't leave visitors on the loader
+      setTimeout(function () {
+        var pl = document.getElementById("preloader");
+        if (pl && !window.__plStarted) pl.remove();
+      }, 8000);
       // Safety net: if an optimized copy is missing, fall back to the original photo
       document.addEventListener(
         "error",
@@ -72,6 +77,28 @@
   </head>
 
   <body>
+    <!-- Preloader: progress ring, then butterflies reveal the site (see script.js) -->
+    <div id="preloader" role="status" aria-live="polite" aria-label="Loading">
+      <div class="pl-center">
+        <div class="pl-ring">
+          <svg viewBox="0 0 100 100" aria-hidden="true">
+            <circle class="pl-track" cx="50" cy="50" r="46" />
+            <circle class="pl-bar" cx="50" cy="50" r="46" />
+          </svg>
+          <img
+            src="portfolio-pics/CLIF4051.jpg"
+            srcset="portfolio-pics/opt/clif4051-160.webp 160w"
+            sizes="84px"
+            alt=""
+            width="84"
+            height="84"
+          />
+        </div>
+        <p class="pl-name">Christine Kinya</p>
+        <p class="pl-pct"><span id="pl-num">0</span>%</p>
+      </div>
+    </div>
+
     <a class="skip-link" href="#about">Skip to content</a>
 
     <header class="site-header">
@@ -465,7 +492,7 @@
       <div class="container footer-bar">
         <p>COPYRIGHT © <span id="year">2025</span> CHRISTINE KINYA.</p>
         <p>
-          <a href="https://petersonmuthomi.com" target="_blank" rel="noopener noreferrer">BUILT BY: PETERSON MUTHOMI.</a>
+          <a href="https://peterson-muthomi.vercel.app/" target="_blank" rel="noopener noreferrer">BUILT BY: PETERSON MUTHOMI.</a>
         </p>
       </div>
     </footer>

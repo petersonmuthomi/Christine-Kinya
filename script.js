@@ -2,6 +2,175 @@ document.addEventListener("DOMContentLoaded", () => {
   const $ = (s, c = document) => c.querySelector(s);
   const $$ = (s, c = document) => Array.from(c.querySelectorAll(s));
 
+  /* ---------- Preloader + butterfly reveal ----------
+     1. Shows a progress ring while the page, fonts and first images load.
+     2. When ready, a swarm of small butterflies flies across the screen
+        while the black overlay lifts and the site appears underneath.
+     Resolves (starting the page's reveal animations) as the overlay lifts. */
+  const runPreloader = () =>
+    new Promise((resolve) => {
+      window.__plStarted = true;
+      const pre = $("#preloader");
+      if (!pre) return resolve();
+
+      const num = $("#pl-num", pre);
+      const bar = $(".pl-bar", pre);
+      const center = $(".pl-center", pre);
+      const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      const canFly =
+        !reduce &&
+        window.CSS &&
+        CSS.supports &&
+        CSS.supports("offset-path", 'path("M0 0 L1 1")');
+
+      /* progress ring */
+      const CIRC = 2 * Math.PI * 46;
+      bar.style.strokeDasharray = CIRC;
+      let shown = 0;
+      let ready = false;
+      const setPct = (v) => {
+        shown = v;
+        num.textContent = Math.round(v);
+        bar.style.strokeDashoffset = CIRC * (1 - v / 100);
+      };
+      setPct(0);
+
+      /* butterflies */
+      const rand = (a, b) => a + Math.random() * (b - a);
+      const COLORS = [
+        ["#af7817", "#f3e7e7"],
+        ["#d9a02c", "#fff3d6"],
+        ["#c98a1a", "#f3e7e7"],
+        ["#e8b84a", "#af7817"],
+        ["#f3e7e7", "#af7817"],
+      ];
+      const SVG = (flap, wob) => `
+        <svg class="bf" viewBox="0 0 40 40" aria-hidden="true" style="--flap:${flap}s;--wob:${wob}s">
+          <g class="wing"><g>
+            <path d="M20 19 C14 5 2 3 2 12 C2 19 10 22 20 21 Z"/>
+            <path d="M20 22 C12 22 6 28 9 34 C12 38 19 33 20 22 Z"/>
+            <circle cx="9" cy="12" r="2.2"/><circle cx="12" cy="30" r="1.6"/>
+          </g></g>
+          <g class="wing"><g transform="translate(40 0) scale(-1 1)">
+            <path d="M20 19 C14 5 2 3 2 12 C2 19 10 22 20 21 Z"/>
+            <path d="M20 22 C12 22 6 28 9 34 C12 38 19 33 20 22 Z"/>
+            <circle cx="9" cy="12" r="2.2"/><circle cx="12" cy="30" r="1.6"/>
+          </g></g>
+          <ellipse class="body" cx="20" cy="21" rx="1.5" ry="9"/>
+          <path class="feeler" d="M20 12 L16 4 M20 12 L24 4"/>
+        </svg>`;
+
+      // Smooth curve through points (Catmull-Rom converted to cubic Béziers)
+      const smoothPath = (pts) => {
+        let d = `M${pts[0][0]} ${pts[0][1]}`;
+        for (let i = 0; i < pts.length - 1; i++) {
+          const p0 = pts[i - 1] || pts[i];
+          const p1 = pts[i];
+          const p2 = pts[i + 1];
+          const p3 = pts[i + 2] || p2;
+          const c1 = [p1[0] + (p2[0] - p0[0]) / 6, p1[1] + (p2[1] - p0[1]) / 6];
+          const c2 = [p2[0] - (p3[0] - p1[0]) / 6, p2[1] - (p3[1] - p1[1]) / 6];
+          d += ` C${c1[0].toFixed(1)} ${c1[1].toFixed(1)} ${c2[0].toFixed(1)} ${c2[1].toFixed(1)} ${p2[0].toFixed(1)} ${p2[1].toFixed(1)}`;
+        }
+        return d;
+      };
+
+      const releaseButterflies = () => {
+        const W = window.innerWidth;
+        const H = window.innerHeight;
+        const small = W < 700;
+        const count = small ? 16 : 12; // calmer on desktop: fewer butterflies
+        const edge = (side) =>
+          side === 0 ? [-60, rand(0, H)]
+          : side === 1 ? [W + 60, rand(0, H)]
+          : side === 2 ? [rand(0, W), -60]
+          : [rand(0, W), H + 60];
+
+        const layer = document.createElement("div");
+        layer.className = "bf-layer";
+        layer.setAttribute("aria-hidden", "true");
+        let longest = 0;
+
+        for (let i = 0; i < count; i++) {
+          const startSide = Math.floor(rand(0, 4));
+          const endSide = (startSide + Math.floor(rand(1, 4))) % 4;
+          const mids = Array.from({ length: small ? 3 : 2 }, () => [
+            rand(W * 0.05, W * 0.95),
+            rand(H * 0.05, H * 0.95),
+          ]);
+          const d = smoothPath([edge(startSide), ...mids, edge(endSide)]);
+
+          const size = small ? rand(16, 30) : rand(22, 36);
+          // Desktop: slower, gentler flight. Phones keep the quicker one.
+          const dur = small ? rand(2.8, 4.6) : rand(6, 9);
+          const delay = small
+            ? i < 8 ? rand(0, 0.15) : rand(0.1, 0.8)
+            : i < 4 ? rand(0, 0.2) : rand(0.2, 2.2); // a few launch at once, no empty gap
+          const flap = small ? rand(0.18, 0.34) : rand(0.3, 0.46);
+          const wob = small ? rand(0.5, 1.1) : rand(1.4, 2.4);
+          const [c1, c2] = COLORS[Math.floor(rand(0, COLORS.length))];
+          longest = Math.max(longest, dur + delay);
+
+          const fly = document.createElement("div");
+          fly.className = "bf-fly";
+          fly.style.cssText = `--s:${size}px;--dur:${dur}s;--delay:${delay}s;--c1:${c1};--c2:${c2};--amp:${small ? 12 : 5}%;--rot:${small ? 9 : 4}deg;offset-path:path("${d}")`;
+          fly.innerHTML = SVG(flap.toFixed(2), wob.toFixed(2));
+          layer.appendChild(fly);
+        }
+
+        document.body.appendChild(layer);
+        setTimeout(() => layer.remove(), (longest + 0.4) * 1000);
+      };
+
+      const finish = () => {
+        center.classList.add("is-done");
+        if (canFly) releaseButterflies();
+        // The overlay lifts while the butterflies are mid-flight
+        const lift = !canFly ? 50 : window.innerWidth < 700 ? 700 : 1100;
+        setTimeout(() => {
+          pre.setAttribute("aria-hidden", "true");
+          pre.classList.add("is-leaving");
+          resolve();
+        }, lift);
+        setTimeout(() => pre.remove(), lift + 1500);
+      };
+
+      const started = performance.now();
+      const tick = (now) => {
+        const t = now - started;
+        const fake = 90 * (1 - Math.pow(1 - Math.min(t / 2600, 1), 3));
+        const target = ready ? 100 : fake;
+        setPct(shown + (target - shown) * 0.12);
+        if (ready && shown > 99.4) {
+          setPct(100);
+          return finish();
+        }
+        requestAnimationFrame(tick);
+      };
+      requestAnimationFrame(tick);
+
+      /* "ready" = page loaded + fonts ready (with a hard timeout), and a
+         minimum display time so the loader never just flashes */
+      const loaded = new Promise((r) =>
+        document.readyState === "complete"
+          ? r()
+          : window.addEventListener("load", r, { once: true })
+      );
+      const fonts = document.fonts && document.fonts.ready
+        ? document.fonts.ready.catch(() => {})
+        : Promise.resolve();
+      const giveUp = new Promise((r) => setTimeout(r, 6000));
+      const minTime = new Promise((r) => setTimeout(r, reduce ? 300 : 1800));
+      Promise.race([Promise.all([loaded, fonts]), giveUp])
+        .then(() => minTime)
+        .then(() => {
+          ready = true;
+        });
+    });
+
+  // Resolves when the overlay starts lifting (or immediately if there is none)
+  const siteRevealed = runPreloader();
+
   /* ---------- Header line appears once scrolling starts ---------- */
   const header = $(".site-header");
   const onScroll = () => header.classList.toggle("scrolled", window.scrollY > 10);
@@ -59,24 +228,27 @@ document.addEventListener("DOMContentLoaded", () => {
     sections.forEach((_, section) => spy.observe(section));
   }
 
-  /* ---------- Scroll-reveal ---------- */
-  const reveals = $$(".reveal");
-  if ("IntersectionObserver" in window) {
-    const io = new IntersectionObserver(
-      (entries, obs) => {
-        entries.forEach((entry) => {
-          if (entry.isIntersecting) {
-            entry.target.classList.add("is-visible");
-            obs.unobserve(entry.target);
-          }
-        });
-      },
-      { threshold: 0.08, rootMargin: "0px 0px -5% 0px" }
-    );
-    reveals.forEach((el) => io.observe(el));
-  } else {
-    reveals.forEach((el) => el.classList.add("is-visible"));
-  }
+  /* ---------- Scroll-reveal ---------- (starts once the preloader lifts) */
+  const startReveals = () => {
+    const reveals = $$(".reveal");
+    if ("IntersectionObserver" in window) {
+      const io = new IntersectionObserver(
+        (entries, obs) => {
+          entries.forEach((entry) => {
+            if (entry.isIntersecting) {
+              entry.target.classList.add("is-visible");
+              obs.unobserve(entry.target);
+            }
+          });
+        },
+        { threshold: 0.08, rootMargin: "0px 0px -5% 0px" }
+      );
+      reveals.forEach((el) => io.observe(el));
+    } else {
+      reveals.forEach((el) => el.classList.add("is-visible"));
+    }
+  };
+  siteRevealed.then(startReveals);
 
   /* ---------- Image lightbox ----------
      The photo zooms out of the thumbnail you tapped and shrinks back into it

@@ -939,6 +939,156 @@ textarea.field {
 }
 
 /* ==========================================================================
+   Preloader + butterfly reveal
+   ========================================================================== */
+#preloader {
+  display: none; /* only shown when JS is running, so no-JS visitors never get stuck */
+}
+.js #preloader {
+  position: fixed;
+  inset: 0;
+  z-index: 3000;
+  display: grid;
+  place-items: center;
+  background:
+    radial-gradient(40rem 30rem at 50% 45%, rgba(175, 120, 23, 0.14), transparent 65%),
+    #000;
+  transition: opacity 1.3s ease, visibility 0s linear 1.3s;
+}
+.js #preloader.is-leaving {
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+}
+
+.pl-center {
+  display: grid;
+  justify-items: center;
+  gap: 0.9rem;
+  text-align: center;
+  transition: opacity 0.45s ease, transform 0.45s ease;
+}
+.pl-center.is-done {
+  opacity: 0;
+  transform: scale(0.94);
+}
+
+.pl-ring {
+  position: relative;
+  width: 112px;
+  height: 112px;
+  display: grid;
+  place-items: center;
+}
+.pl-ring svg {
+  position: absolute;
+  inset: 0;
+  transform: rotate(-90deg);
+}
+.pl-ring circle {
+  fill: none;
+  stroke-width: 2;
+}
+.pl-track {
+  stroke: var(--gold-soft);
+}
+.pl-bar {
+  stroke: var(--gold);
+  stroke-linecap: round;
+}
+.pl-ring img {
+  width: 84px;
+  height: 84px;
+  border-radius: 50%;
+  object-fit: cover;
+  animation: pl-breathe 2.4s ease-in-out infinite;
+}
+@keyframes pl-breathe {
+  50% { transform: scale(0.94); }
+}
+.pl-name {
+  font-family: var(--font-display);
+  font-size: 2rem;
+  line-height: 1.2;
+  color: var(--text-strong);
+}
+.pl-pct {
+  font-size: 1.1rem;
+  letter-spacing: 0.15em;
+  color: var(--gold);
+}
+
+/* The butterflies fly in their own layer so they outlast the fading overlay */
+.bf-layer {
+  position: fixed;
+  inset: 0;
+  z-index: 3001;
+  overflow: hidden;
+  pointer-events: none;
+}
+.bf-fly {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: var(--s);
+  height: var(--s);
+  offset-rotate: auto 90deg; /* the butterfly is drawn facing up */
+  offset-distance: 0%;
+  animation: bf-fly var(--dur) cubic-bezier(0.37, 0.05, 0.63, 0.95) var(--delay) both;
+}
+@keyframes bf-fly {
+  to { offset-distance: 100%; }
+}
+.bf {
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  animation: bf-wobble var(--wob) ease-in-out infinite alternate;
+}
+@keyframes bf-wobble {
+  from { transform: translateX(calc(var(--amp) * -1)) rotate(calc(var(--rot) * -1)); }
+  to   { transform: translateX(var(--amp)) rotate(var(--rot)); }
+}
+.bf .wing {
+  transform-box: view-box;
+  transform-origin: 20px 20px;
+  animation: bf-flap var(--flap) ease-in-out infinite;
+}
+@keyframes bf-flap {
+  0%, 100% { transform: scaleX(1); }
+  50%      { transform: scaleX(0.16); }
+}
+.bf .wing path {
+  fill: var(--c1);
+  stroke: rgba(0, 0, 0, 0.35);
+  stroke-width: 0.6;
+}
+.bf .wing circle {
+  fill: var(--c2);
+  opacity: 0.9;
+}
+.bf .body {
+  fill: #1a1206;
+  stroke: var(--c1);
+  stroke-width: 0.6;
+}
+.bf .feeler {
+  stroke: var(--c1);
+  stroke-width: 0.9;
+  stroke-linecap: round;
+  fill: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .js #preloader {
+    transition-duration: 0.3s;
+  }
+  .pl-ring img {
+    animation: none;
+  }
+}
+
+/* ==========================================================================
    Print / "Save as PDF"
    ========================================================================== */
 @page {
@@ -966,6 +1116,8 @@ textarea.field {
   .scroll-down,
   .js-pdf,
   .lightbox,
+  #preloader,
+  .bf-layer,
   #reach-out,
   .the-end {
     display: none !important;
